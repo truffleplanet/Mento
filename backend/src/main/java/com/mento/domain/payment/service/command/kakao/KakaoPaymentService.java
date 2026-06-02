@@ -46,8 +46,6 @@ public class KakaoPaymentService {
 		KakaoApproveReqDto kakaoRequest = buildKakaoApproveRequest(payment, request, userId);
 		callKakaoApproveApi(kakaoRequest, payment);
 
-		payment.updateApprove();
-
 		return PaymentConverter.toPaymentApproveResDto(payment);
 	}
 
@@ -111,14 +109,12 @@ public class KakaoPaymentService {
 				String errorBody = new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
 				log.error("[Payment] 카카오페이 결제 승인 실패 (4xx) {paymentId: {}, body: {}}",
 					payment.getId(), errorBody);
-				payment.updateFail();
 				throw new PaymentException(ErrorCode.PAYMENT_APPROVE_FAILED);
 			})
 			.onStatus(HttpStatusCode::is5xxServerError, (_, res) -> {
 				String errorBody = new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
 				log.error("[Payment] 카카오페이 결제 승인 실패 (5xx) {paymentId: {}, body: {}}",
 					payment.getId(), errorBody);
-				payment.updateFail();
 				throw new PaymentException(ErrorCode.PAYMENT_APPROVE_FAILED);
 			})
 			.body(KakaoApproveResDto.class);
