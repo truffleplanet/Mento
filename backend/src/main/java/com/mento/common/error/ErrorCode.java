@@ -115,6 +115,8 @@ public enum ErrorCode {
 	PAYMENT_APPROVE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "PY-003", "결제 승인 요청이 실패했습니다."),
 	PAYMENT_REFUND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "PY-004", "결제 환불 요청이 실패했습니다."),
 	MISSING_PAYMENT(HttpStatus.BAD_REQUEST, "R-005", "결제 정보가 누락되었습니다."),
+	PAYMENT_INVALID_STATUS_TRANSITION(HttpStatus.CONFLICT, "PY-006", "잘못된 결제 상태 전이입니다."),
+	PAYMENT_ALREADY_PROCESSED(HttpStatus.CONFLICT, "PY-007", "이미 처리된 결제입니다."),
 
 	/**
 	 * USER Item Error(UI-xxx)
