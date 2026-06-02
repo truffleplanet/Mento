@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 import com.mento.common.converter.AesConverter;
 import com.mento.common.entity.BaseEntity;
+import com.mento.common.error.ErrorCode;
+import com.mento.common.error.exception.PaymentException;
 import com.mento.common.util.TimeUtils;
 import com.mento.domain.reservation.entity.Reservation;
 
@@ -76,22 +78,34 @@ public class Payment extends BaseEntity {
 	}
 
 	public void updateReady(final String kakaoTid) {
+		validateStatusTransition(PaymentStatus.INIT, PaymentStatus.READY);
 		this.kakaoTid = kakaoTid;
 		this.status = PaymentStatus.READY;
 	}
 
 	public void updateApprove() {
+		validateStatusTransition(PaymentStatus.READY, PaymentStatus.PAID);
 		this.paidAt = TimeUtils.nowAsLocalDateTime();
 		this.status = PaymentStatus.PAID;
 	}
 
 	public void updateRefund() {
+		validateStatusTransition(PaymentStatus.PAID, PaymentStatus.REFUNDED);
 		this.refundedAt = TimeUtils.nowAsLocalDateTime();
 		this.status = PaymentStatus.REFUNDED;
 	}
 
 	public void updateFail() {
+		if (this.status != PaymentStatus.INIT && this.status != PaymentStatus.READY) {
+			throw new PaymentException(ErrorCode.PAYMENT_INVALID_STATUS_TRANSITION);
+		}
 		this.status = PaymentStatus.FAILED;
+	}
+
+	private void validateStatusTransition(final PaymentStatus expectedCurrent, final PaymentStatus target) {
+		if (this.status != expectedCurrent) {
+			throw new PaymentException(ErrorCode.PAYMENT_INVALID_STATUS_TRANSITION);
+		}
 	}
 
 }
